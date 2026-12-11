@@ -53,6 +53,7 @@ The app updates automatically through [Sparkle](https://sparkle-project.org/); y
 - 🟡 Nothing Ear (stick)
 - 🟡 Nothing Ear (open)
 - 🟡 Nothing Ear
+- 🟡 Nothing Ear (note)
 - 🟢 Nothing Ear (a)
 - 🟢 Nothing Headphone (1)
 - 🟡 Nothing Headphone (1) Pro

@@ -12,16 +12,18 @@ struct DeviceModelSelection: Identifiable, Equatable {
 
     let id: String
     let model: DeviceModel
-    /// Stable, untranslated color identifier — used for matching (e.g. swatch color lookup). Use `colorName` for display.
-    let colorKey: String
-    let deviceImage: DeviceModel.DeviceImage
+    /// Stable, untranslated color identifier when the model exposes a color. Use `colorName` for display.
+    let colorKey: String?
+    let deviceImage: DeviceModel.DeviceImage?
 
     var displayName: String {
         model.displayName
     }
 
-    var colorName: String {
-        switch colorKey {
+    var colorName: String? {
+        guard let colorKey else { return nil }
+
+        return switch colorKey {
             case "Black":
                 String(localized: "Black", comment: "Device color name")
             case "White":
@@ -102,6 +104,7 @@ enum DeviceModelCatalog {
         .init(id: "earOpen.blue", model: .earOpen(.blue), colorKey: "Blue", deviceImage: .buds(left: .earOpenBlueLeft, right: .earOpenBlueRight)),
         .init(id: "ear.black", model: .ear(.black), colorKey: "Black", deviceImage: .buds(left: .earBlackLeft, right: .earBlackRight)),
         .init(id: "ear.white", model: .ear(.white), colorKey: "White", deviceImage: .buds(left: .earWhiteLeft, right: .earWhiteRight)),
+        .init(id: "earNote", model: .earNote, colorKey: nil, deviceImage: nil),
         .init(id: "earA.black", model: .earA(.black), colorKey: "Black", deviceImage: .buds(left: .earABlackLeft, right: .earABlackRight)),
         .init(id: "earA.white", model: .earA(.white), colorKey: "White", deviceImage: .buds(left: .earAWhiteLeft, right: .earAWhiteRight)),
         .init(id: "earA.yellow", model: .earA(.yellow), colorKey: "Yellow", deviceImage: .buds(left: .earAYellowLeft, right: .earAYellowRight)),

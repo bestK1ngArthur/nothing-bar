@@ -28,6 +28,10 @@ struct BarNotificationClassicView: View {
                 if let deviceImage = model?.deviceImage {
                     DeviceImageView(deviceImage: deviceImage, budsOverlapRatio: 0.15)
                         .frame(width: iconSize, height: iconSize)
+                } else if model == .earNote {
+                    Image(systemName: "earbuds")
+                        .font(.system(size: iconSize * 0.7))
+                        .frame(width: iconSize, height: iconSize)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {

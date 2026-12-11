@@ -157,19 +157,27 @@ struct DeviceSetupView: View {
                 .font(.subheadline)
                 .foregroundColor(.secondary)
 
-            Circle()
-                .fill(selection.swatchColor)
-                .overlay {
-                    Circle()
-                        .stroke(.quaternary, lineWidth: 1)
-                }
-                .frame(width: 11, height: 11)
+            if let colorName = selection.colorName {
+                Circle()
+                    .fill(selection.swatchColor)
+                    .overlay {
+                        Circle()
+                            .stroke(.quaternary, lineWidth: 1)
+                    }
+                    .frame(width: 11, height: 11)
 
-            Text("\(selection.displayName) · \(selection.colorName)")
-                .font(.subheadline)
-                .fontWeight(.semibold)
-                .foregroundColor(.primary)
-                .lineLimit(1)
+                Text("\(selection.displayName) · \(colorName)")
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .foregroundColor(.primary)
+                    .lineLimit(1)
+            } else {
+                Text(selection.displayName)
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .foregroundColor(.primary)
+                    .lineLimit(1)
+            }
         }
     }
 
@@ -226,19 +234,21 @@ private struct DeviceModelSelectionCard: View {
                         .lineLimit(2)
                         .frame(minHeight: 32)
 
-                    HStack(spacing: 5) {
-                        Circle()
-                            .fill(selection.swatchColor)
-                            .overlay {
-                                Circle()
-                                    .stroke(.quaternary, lineWidth: 1)
-                            }
-                            .frame(width: 10, height: 10)
+                    if let colorName = selection.colorName {
+                        HStack(spacing: 5) {
+                            Circle()
+                                .fill(selection.swatchColor)
+                                .overlay {
+                                    Circle()
+                                        .stroke(.quaternary, lineWidth: 1)
+                                }
+                                .frame(width: 10, height: 10)
 
-                        Text(selection.colorName)
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                            .lineLimit(1)
+                            Text(colorName)
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                                .lineLimit(1)
+                        }
                     }
                 }
             }
@@ -257,7 +267,15 @@ private struct DeviceModelSelectionCard: View {
 
     @ViewBuilder
     private var deviceImage: some View {
-        DeviceImageView(deviceImage: selection.deviceImage)
+        if let deviceImage = selection.deviceImage {
+            DeviceImageView(deviceImage: deviceImage)
+        } else {
+            Image(systemName: "earbuds")
+                .resizable()
+                .scaledToFit()
+                .foregroundColor(.secondary)
+                .padding(8)
+        }
     }
 }
 
