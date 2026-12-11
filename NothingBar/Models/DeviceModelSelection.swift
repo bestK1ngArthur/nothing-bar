@@ -102,6 +102,8 @@ enum DeviceModelCatalog {
         .init(id: "earOpen.blue", model: .earOpen(.blue), colorKey: "Blue", deviceImage: .buds(left: .earOpenBlueLeft, right: .earOpenBlueRight)),
         .init(id: "ear.black", model: .ear(.black), colorKey: "Black", deviceImage: .buds(left: .earBlackLeft, right: .earBlackRight)),
         .init(id: "ear.white", model: .ear(.white), colorKey: "White", deviceImage: .buds(left: .earWhiteLeft, right: .earWhiteRight)),
+        .init(id: "earNote", model: .earNote, colorKey: "Black", deviceImage: .buds(left: .earNoteBlackLeft, right: .earNoteBlackRight)),
+        .init(id: "earNote.white", model: .earNote, colorKey: "White", deviceImage: .buds(left: .earNoteWhiteLeft, right: .earNoteWhiteRight)),
         .init(id: "earA.black", model: .earA(.black), colorKey: "Black", deviceImage: .buds(left: .earABlackLeft, right: .earABlackRight)),
         .init(id: "earA.white", model: .earA(.white), colorKey: "White", deviceImage: .buds(left: .earAWhiteLeft, right: .earAWhiteRight)),
         .init(id: "earA.yellow", model: .earA(.yellow), colorKey: "Yellow", deviceImage: .buds(left: .earAYellowLeft, right: .earAYellowRight)),

@@ -25,7 +25,7 @@ struct BarHeaderView: View {
             let battery = deviceState.battery
 
             HStack(spacing: 8) {
-                if let deviceImage = model?.deviceImage {
+                if let deviceImage = deviceState.deviceImage {
                     deviceImageView(deviceImage)
                 } else {
                     Image(systemName: "headphones")

@@ -26,7 +26,7 @@ struct BarNotificationAppleView: View {
             let battery = deviceState.battery
 
             HStack(spacing: 12) {
-                if let deviceImage = model?.deviceImage {
+                if let deviceImage = deviceState.deviceImage {
                     DeviceImageView(deviceImage: deviceImage, budsOverlapRatio: 0.15)
                         .frame(width: iconSize, height: iconSize)
                 }

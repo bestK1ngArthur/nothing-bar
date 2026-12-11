@@ -113,17 +113,16 @@ class AppData {
                         return
                     }
 
+                    self?.handleSuccessfulConnection(deviceInfo)
                     self?.deviceState.isConnected = true
-                    Task { @MainActor in
-                        self?.onConnectionStateChanged?(true)
-                        self?.handleSuccessfulConnection(deviceInfo)
-                        self?.showNotification()
-                    }
+                    self?.onConnectionStateChanged?(true)
+                    self?.showNotification()
 
                     AppLogger.connection.connectionChanged(true, result: "\(result)")
                 },
                 onDisconnect: { [weak self] result in
                     self?.deviceState.isConnected = false
+                    self?.deviceState.ringBuds = nil
                     self?.deviceState.speakerSoundMode = nil
                     Task { @MainActor in
                         self?.onConnectionStateChanged?(false)
@@ -133,8 +132,7 @@ class AppData {
                     AppLogger.connection.connectionChanged(false, result: "\(result)")
                 },
                 onUpdateBattery: { [weak self] battery in
-                    self?.showBatteryLevelNotification(battery)
-                    self?.deviceState.battery = battery
+                    self?.updateBattery(battery)
 
                     AppLogger.device.deviceStateChanged("Battery", value: battery)
                 },
@@ -206,7 +204,7 @@ class AppData {
             identity: identity,
             detectedModel: deviceSetupState.context?.detectedModel ?? deviceState.detectedModel
         )
-        applyEffectiveDeviceModel(selection.model)
+        applyEffectiveDeviceSelection(selection)
         deviceSetupState.cancel()
     }
 
@@ -256,8 +254,13 @@ class AppData {
         let identity = deviceModelSelectionStore.identity(for: deviceInfo)
 
         deviceState.bluetoothError = nil
+        if identity == nil || deviceState.deviceIdentity != identity {
+            deviceState.battery = nil
+        }
+        deviceState.ringBuds = nil
         deviceState.detectedModel = deviceInfo.model
         deviceState.model = deviceInfo.model
+        deviceState.modelSelection = nil
         deviceState.deviceIdentity = identity
         deviceState.serialNumber = deviceInfo.serialNumber
         deviceState.bluetoothAddress = deviceInfo.bluetoothAddress ?? "Unknown"
@@ -268,7 +271,7 @@ class AppData {
         }
 
         if let selection = deviceModelSelectionStore.selection(for: identity) {
-            applyEffectiveDeviceModel(selection.model)
+            applyEffectiveDeviceSelection(selection)
         } else {
             presentDeviceSetup(identity: identity, detectedModel: deviceInfo.model, mode: .newDevice)
         }
@@ -280,21 +283,28 @@ class AppData {
     }
 
     @MainActor
-    private func applyEffectiveDeviceModel(_ model: DeviceModel) {
+    private func applyEffectiveDeviceSelection(_ selection: DeviceModelSelection) {
+        let model = selection.model
+        if deviceState.model != model, deviceState.model == .earNote || model == .earNote {
+            deviceState.ringBuds = nil
+        }
+        deviceState.modelSelection = selection
         deviceState.model = model
         nothing.setEffectiveModelOverride(model)
     }
 
     @MainActor
-    private func showBatteryLevelNotification(_ battery: Battery?) {
-        guard showBatteryNotifications, let battery else { return }
+    private func updateBattery(_ battery: Battery?) {
+        let oldLevel = deviceState.battery?.lowestConnectedLevel
+        deviceState.battery = battery
+        guard showBatteryNotifications, let level = battery?.lowestConnectedLevel else { return }
 
-        let needNotification = if let oldLevel = deviceState.battery?.level {
+        let needNotification = if let oldLevel {
             batteryLowLevels.contains { lowLevel in
-                oldLevel > lowLevel && battery.level <= lowLevel
+                oldLevel > lowLevel && level <= lowLevel
             }
         } else {
-            batteryLowLevels.contains(battery.level)
+            batteryLowLevels.contains(level)
         }
 
         if needNotification {
@@ -312,10 +322,10 @@ class AppData {
 
 private extension Battery {
 
-    var level: Int {
+    var lowestConnectedLevel: Int? {
         switch self {
             case .budsWithCase(_, let leftBud, let rightBud):
-                leftBud.level < rightBud.level ? leftBud.level : rightBud.level
+                [leftBud, rightBud].filter(\.isConnected).map(\.level).min()
 
             case .single(let battery):
                 battery.level

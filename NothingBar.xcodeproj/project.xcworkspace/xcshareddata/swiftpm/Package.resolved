@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bestK1ngArthur/swift-nothing-ear",
       "state" : {
-        "revision" : "6bac16c5821f4d8c867be77442ab264513c27feb",
-        "version" : "1.16.0"
+        "revision" : "24f389136c5771d3df12c00b0b9e566cc13786e5",
+        "version" : "1.17.0"
       }
     },
     {

@@ -24,7 +24,7 @@ struct DeviceSetupView: View {
         WithPerceptionTracking {
             let context = appData.deviceSetupState.context
             let detectedModel = context?.detectedModel
-            let initialSelectionID = initialSelectionID(
+            let initialSelectionID = appData.deviceState.modelSelection?.id ?? initialSelectionID(
                 currentModel: appData.deviceState.model,
                 detectedModel: detectedModel
             )
