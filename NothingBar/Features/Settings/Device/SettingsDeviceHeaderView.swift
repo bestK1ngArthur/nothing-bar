@@ -21,6 +21,7 @@ struct SettingsDeviceHeaderView: View {
         WithPerceptionTracking {
             connectedView(
                 model: deviceState.model,
+                deviceImage: deviceState.deviceImage,
                 isConnected: deviceState.isConnected,
                 battery: deviceState.battery
             )
@@ -31,11 +32,12 @@ struct SettingsDeviceHeaderView: View {
 
     private func connectedView(
         model: DeviceModel?,
+        deviceImage: DeviceModel.DeviceImage?,
         isConnected: Bool,
         battery: Battery?
     ) -> some View {
         VStack(spacing: 16) {
-            if let deviceImage = model?.deviceImage {
+            if let deviceImage {
                 DeviceImageView(deviceImage: deviceImage)
                     .frame(height: 64)
             } else {

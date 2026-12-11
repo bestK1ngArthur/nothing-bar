@@ -17,6 +17,7 @@ class DeviceState {
 
     var detectedModel: DeviceModel?
     var model: DeviceModel?
+    var modelSelection: DeviceModelSelection?
     var deviceIdentity: String?
     var firmwareVersion: String?
     var serialNumber: String?
@@ -33,4 +34,8 @@ class DeviceState {
 
     var lowLatency: Bool = false
     var inEarDetection: Bool = false
+
+    var deviceImage: DeviceModel.DeviceImage? {
+        modelSelection?.deviceImage ?? model?.deviceImage
+    }
 }

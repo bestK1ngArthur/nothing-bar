@@ -1,4 +1,4 @@
-"""RED contract for Nothing Ear (note) model selection.
+"""Check the Nothing Ear (note) model and color catalog.
 
 Run from the repository root: python3 Scripts/check-ear-note.py
 
@@ -35,7 +35,7 @@ class EarNoteSelectionContract(unittest.TestCase):
     def test_existing_selector_and_persistence_controls(self):
         rows = catalog_rows()
         ids = [row[0] for row in rows]
-        models = [row[1] for row in rows]
+        models = [model for _, model in rows if model != ".earNote"]
         self.assertEqual(len(ids), len(set(ids)), "catalog IDs must be unique")
         self.assertEqual(len(models), len(set(models)), "catalog models must be unique")
         for expected in (
@@ -59,24 +59,24 @@ class EarNoteSelectionContract(unittest.TestCase):
 
     def test_existing_generic_image_and_capability_controls(self):
         for header in (BAR_HEADER, SETTINGS_HEADER):
-            self.assertIn('if let deviceImage = model?.deviceImage', header)
+            self.assertIn('deviceState.deviceImage', header)
             self.assertIn('Image(systemName: "headphones")', header)
         for capability in ('supportsNoiseCancellation', 'supportsSpatialAudio'):
             self.assertIn(f'model.{capability}', BAR)
         for capability in ('supportsLowLatency', 'supportsInEarDetection', 'supportsRingBuds'):
             self.assertIn(f'model.{capability}', TOOLS)
 
-    def test_ear_note_is_selectable_and_roundtrips_by_id_and_model(self):
+    def test_ear_note_colors_preserve_the_default_selection_id(self):
         rows = catalog_rows()
         self.assertEqual(
             [model for selection_id, model in rows if selection_id == "earNote"],
             [".earNote"],
-            "Nothing Ear (note) must have one stable, no-payload catalog entry",
+            "The original selection ID must still resolve to Ear (note)",
         )
         self.assertEqual(
             [selection_id for selection_id, model in rows if model == ".earNote"],
-            ["earNote"],
-            "model lookup must resolve to the persisted selection ID",
+            ["earNote", "earNote.white"],
+            "Model lookup must default to the original entry, with white selectable by ID",
         )
 
 

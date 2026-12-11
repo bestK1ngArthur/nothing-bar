@@ -32,7 +32,10 @@ struct SettingsDeviceToolsView: View {
             let lowLatency = deviceState.lowLatency
             let inEarDetection = deviceState.inEarDetection
             let model = deviceState.model
-            let ringBuds = deviceState.ringBuds
+            // Ear (note) accepts ring commands without reporting ring state.
+            let ringBuds = deviceState.ringBuds ?? (model == .earNote && isConnected
+                ? RingBuds(isOn: false, bud: .left)
+                : nil)
             let speakerSoundMode = deviceState.speakerSoundMode
 
             Group {
@@ -112,6 +115,10 @@ struct SettingsDeviceToolsView: View {
                     }
                 }
             }
+            .onChange(of: isConnected) { _ in
+                pendingRingBuds = nil
+                showRingBudsAlert = false
+            }
         }
         .alert(isPresented: $showRingBudsAlert) {
             Alert(
@@ -163,6 +170,7 @@ struct SettingsDeviceToolsView: View {
     }
 
     private func setRingBuds(_ ringBuds: RingBuds) {
+        guard deviceState.isConnected else { return }
         deviceState.ringBuds = ringBuds
         nothing.setRingBuds(ringBuds)
     }
